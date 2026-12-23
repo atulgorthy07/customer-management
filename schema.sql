@@ -1,0 +1,7 @@
+CREATE TABLE customers (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name VARCHAR(100) NOT NULL
+        CHECK (length(trim(name)) > 0),
+    email VARCHAR(255) NOT NULL UNIQUE,
+    city VARCHAR(100)
+);
