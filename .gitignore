@@ -14,3 +14,18 @@ customers.json
 
 # IDE
 .vscode/
+
+# Django
+__pycache__/
+*.py[cod]
+db.sqlite3
+staticfiles/
+
+# Environment
+.env
+.venv/
+venv/
+
+# Test and coverage
+.coverage
+htmlcov/
