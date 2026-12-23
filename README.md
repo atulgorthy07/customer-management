@@ -1,96 +1,225 @@
 # Customer Management System
 
-A beginner-friendly command-line application built using Python to manage customer records.
+A Python-based customer management application developed as part of a 7-day Python-to-Cloud learning sprint.
 
-This project supports the five basic customer management operations:
+The project progressively evolves from a command-line CRUD application into a PostgreSQL-backed Django REST API with JWT authentication and automated CI testing.
 
-- Create a customer
-- Retrieve a customer by ID
-- List all customers
-- Update customer details
-- Delete a customer
+## Project Overview
 
-Customer records are initially managed in Python memory and are persisted in a local JSON file (`customers.json`) so that data remains available after restarting the application.
+The project is developed across multiple stages:
+
+- **Day 1:** Python fundamentals, customer CRUD operations, JSON persistence and Git.
+- **Day 2:** PostgreSQL integration, SQL operations and database persistence.
+- **Day 3:** Django REST Framework, JWT authentication, role-based permissions and GitHub Actions.
 
 ## Technologies Used
 
-- **Programming Language:** Python 3.14
-- **Data Storage:** JSON
-- **Version Control:** Git
-- **Remote Repository:** GitHub
+- **Programming Language:** Python
+- **Backend Framework:** Django 6.1.4
+- **REST API:** Django REST Framework 3.18.3
+- **Authentication:** JWT (Simple JWT)
+- **Database:** PostgreSQL 18
+- **Database Driver:** Psycopg 3
+- **Environment Management:** python-dotenv
+- **Version Control:** Git and GitHub
+- **CI/CD:** GitHub Actions
 - **Code Editor:** Visual Studio Code
+
+## Features
+
+### Day 1 – Python Customer Management
+
+- Create customer records.
+- Retrieve customers by ID.
+- List all customers.
+- Update customer details.
+- Delete customers.
+- JSON-based data persistence.
+- Input validation and duplicate email prevention.
+
+### Day 2 – PostgreSQL Integration
+
+- Connected the application to PostgreSQL.
+- Created the `studenthub` database.
+- Implemented a customer table with primary key and unique email constraints.
+- Used parameterized SQL queries.
+- Tested database persistence and CRUD operations.
+
+### Day 3 – Django REST API and JWT Authentication
+
+Implemented the following endpoints:
+
+| Method | Endpoint                   | Description          |
+| ------ | -------------------------- | -------------------- |
+| POST   | `/api/auth/token/`         | Obtain JWT tokens    |
+| POST   | `/api/auth/token/refresh/` | Refresh access token |
+| GET    | `/api/customers/`          | List customers       |
+| POST   | `/api/customers/`          | Create customer      |
+| GET    | `/api/customers/{id}/`     | Retrieve customer    |
+| PATCH  | `/api/customers/{id}/`     | Update customer      |
+| DELETE | `/api/customers/{id}/`     | Delete customer      |
+
+### Authentication and Permissions
+
+- JWT authentication is required for customer endpoints.
+- Authenticated users can view customer records.
+- Staff and administrators can create, update and delete customer records.
+- Unauthenticated requests are rejected.
+- Unauthorized operations return HTTP 403.
+
+### Input Validation
+
+- Customer name cannot be blank.
+- Email must have a valid format.
+- Email addresses must be unique.
+- City is optional but cannot be blank when provided.
+- Unknown customer IDs return HTTP 404.
 
 ## Installation and Setup
 
 ### Prerequisites
 
-- Python 3.14 or later
-- Git (optional, for version control)
+- Python
+- PostgreSQL
+- Git
+- Visual Studio Code
 
-### Run the Application
+### 1. Clone the repository
 
-1. Clone the repository:
+```bash
+git clone https://github.com/atulgorthy07/customer-management.git
+cd customer-management
+```
 
-   ```bash
-   git clone https://github.com/atulgorthy07/customer-management.git
-   ```
+### 2. Create a virtual environment
 
-2. Navigate to the project folder:
+```bash
+python -m venv .venv
+```
 
-   ```bash
-   cd customer-management
-   ```
+Activate it on Windows PowerShell:
 
-3. Run the application:
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
 
-   ```bash
-   python app.py
-   ```
+### 3. Install dependencies
 
-## Data Storage
+```bash
+pip install -r requirements.txt
+```
 
-The application uses a local JSON file (`customers.json`) to store customer records.
+### 4. Configure environment variables
 
-- Customer records are loaded from the JSON file when the application starts.
-- If the file does not exist, the application starts with an empty customer list.
-- Successful create, update, and delete operations are saved to the JSON file.
-- The next customer ID is stored separately to prevent deleted IDs from being reused.
+Create a `.env` file in the project root:
 
-## Validation Rules
+```env
+DB_NAME=studenthub
+DB_USER=studenthub_app
+DB_PASSWORD=your_database_password
+DB_HOST=localhost
+DB_PORT=5432
+```
 
-- Customer name is required and cannot be blank.
-- Email is required and must follow a basic email format.
-- Email addresses must be unique, regardless of letter casing.
-- City is optional, but cannot be blank when provided.
-- Invalid create and update operations must not modify existing customer records.
-- Requests involving nonexistent customer IDs return a clear error.
+Never commit `.env` or expose database credentials.
+
+### 5. Apply database migrations
+
+```bash
+python manage.py migrate
+```
+
+### 6. Create an administrator account
+
+```bash
+python manage.py createsuperuser
+```
+
+### 7. Start the Django development server
+
+```bash
+python manage.py runserver
+```
+
+API base URL:
+
+```text
+http://127.0.0.1:8000/
+```
+
+Django admin:
+
+```text
+http://127.0.0.1:8000/admin/
+```
+
+## Running Automated Tests
+
+Run Django system checks:
+
+```bash
+python manage.py check
+```
+
+Run customer API tests:
+
+```bash
+python manage.py test customers
+```
+
+**Day 3 test result:** 8 automated tests passed locally and the GitHub Actions workflow completed successfully.
+
+## Continuous Integration
+
+GitHub Actions automatically runs the Django checks and customer API tests when code is pushed to the `main` branch or a pull request is opened.
+
+Workflow file:
+
+```text
+.github/workflows/django-tests.yml
+```
 
 ## Project Structure
 
 ```text
 customer-management/
 │
+├── .github/
+│   └── workflows/
+│       └── django-tests.yml
+│
+├── config/
+│   ├── settings.py
+│   ├── urls.py
+│   ├── asgi.py
+│   └── wsgi.py
+│
+├── customers/
+│   ├── migrations/
+│   ├── models.py
+│   ├── serializers.py
+│   ├── views.py
+│   ├── urls.py
+│   ├── admin.py
+│   └── tests.py
+│
 ├── app.py
+├── db_test.py
+├── schema.sql
+├── manage.py
+├── requirements.txt
 ├── customers.json
 ├── README.md
 └── .gitignore
 ```
 
-## Resetting Demo Data
+## Future Development
 
-To start with fresh customer records:
+- **Day 4:** AWS EC2, EBS and automated deployment.
+- **Day 5:** Managed PostgreSQL using Amazon RDS.
+- **Day 6:** AWS Lambda, API Gateway and serverless CI/CD.
+- **Day 7:** Observability, architecture review and final demonstration.
 
-1. Close the running application.
-2. Open `customers.json`.
-3. Reset its contents to an empty customer list and set the next ID to 1:
+## Repository
 
-   ```json
-   {
-     "customers": [],
-     "next_customer_id": 1
-   }
-   ```
-
-4. Save the file and run the application again.
-
-**Note:** Resetting the JSON file permanently removes the existing demo customer records.
+GitHub: https://github.com/atulgorthy07/customer-management
